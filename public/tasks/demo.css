@@ -981,3 +981,13 @@ body.hri-demo-open {
     font-size: 23px;
   }
 }
+
+/* Let the iPad screen scroll when the picture grid exceeds the viewport. */
+#demo-root .hd-task.hd-memory {
+  height: auto;
+  min-height: 100%;
+}
+#demo-root .hd-memory .hd-picture-grid {
+  flex: none;
+  grid-auto-rows: minmax(100px, auto);
+}
