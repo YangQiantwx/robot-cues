@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fbfaf8" />
+    <title>Robot Cues — A human–robot interaction study</title>
+    <meta
+      name="description"
+      content="Explore a seven-task study with 31 older adults. Try the iPad protocol, move a Booster K1 in 3D, and trace a cue from delivery to response."
+    />
+    <meta
+      property="og:title"
+      content="Robot Cues — When the robot gives the cue"
+    />
+    <meta
+      property="og:description"
+      content="Seven tasks, two ways to deliver a cue, and a record of what happened next."
+    />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/tasks/demo.css" />
+    <script defer src="/tasks/demo.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to study</a>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="#main" aria-label="Robot Cues home"
+          ><span class="brandmark" aria-hidden="true"
+            ><i></i><i></i><i></i></span
+          >Robot Cues</a
+        >
+        <nav aria-label="Study sections">
+          <a href="#protocol">Protocol</a><a href="#studio">Cue studio</a
+          ><a href="#findings">Findings</a>
+        </nav>
+        <a class="code" href="https://github.com/YangQiantwx/robot-cues"
+          >GitHub <span aria-hidden="true">↗</span></a
+        >
+      </div>
+    </header>
+    <main id="main">
+      <section class="wrap intro" aria-labelledby="title">
+        <div class="intro-copy">
+          <div class="kicker">
+            <span class="line"></span>Human–robot interaction
+          </div>
+          <h1 id="title">When the robot<br />gives the <em>cue.</em></h1>
+          <p class="lead">
+            Does it matter whether a cue comes from a screen or a robot? We
+            followed 31 older adults through seven cognitive tasks, tracing what
+            they saw, when they responded, and when they held back.
+          </p>
+          <div class="intro-actions">
+            <a class="button primary" href="#protocol"
+              >Explore the protocol <span aria-hidden="true">↓</span></a
+            ><a class="text-link" href="#findings"
+              >See findings <span aria-hidden="true">↗</span></a
+            >
+          </div>
+        </div>
+        <figure class="portrait">
+          <div class="stage-plate"></div>
+          <div class="oval"></div>
+          <div class="hero-cap">STUDY HARDWARE</div>
+          <div class="stage-body">
+            <div class="slate" aria-hidden="true">
+              <div class="slate-screen">
+                <span>DIRECTION MATCHING</span>
+                <div class="slate-arrow">↑</div>
+                <b>Up</b>
+                <div class="slate-track"></div>
+              </div>
+            </div>
+            <img
+              class="k1"
+              src="/assets/booster-k1.webp"
+              alt="Front view of the Booster K1 humanoid robot"
+              fetchpriority="high"
+            />
+          </div>
+          <figcaption>
+            <span>iPad + Booster K1</span
+            ><a href="#studio" aria-label="Open the interactive 3D cue studio"
+              >View in 3D <span aria-hidden="true">↗</span></a
+            >
+          </figcaption>
+        </figure>
+      </section>
+      <div class="wrap facts">
+        <div>
+          <strong>31</strong><span>older adults<br />ages 60 and up</span>
+        </div>
+        <div>
+          <strong>07</strong><span>tasks in a<br />fixed sequence</span>
+        </div>
+        <div>
+          <strong>02</strong
+          ><span>delivery conditions<br />tablet or tablet + robot</span>
+        </div>
+      </div>
+      <section class="chapter wrap" id="protocol">
+        <p class="kicker"><span class="line"></span>The protocol</p>
+        <h2>Inside the seven tasks.</h2>
+        <p class="section-lead">
+          Everyone followed the same sequence. The iPad ran every task. In the
+          robot condition, K1 spoke between tasks and provided movement cues
+          during hand shape and direction matching.
+        </p>
+        <div class="protocol-layout">
+          <div
+            id="task-list"
+            class="task-list"
+            aria-label="Choose a task"
+          ></div>
+          <article
+            id="task-detail"
+            class="task-detail"
+            aria-live="polite"
+          ></article>
+        </div>
+      </section>
+      <section class="studio-section" id="studio">
+        <div class="wrap chapter">
+          <p class="kicker"><span class="line"></span>Cue studio</p>
+          <h2>Follow one cue.</h2>
+          <p class="section-lead">
+            In direction matching, tap when the movement and spoken word agree.
+            If they conflict or the arm stays still, let the five-second window
+            pass. Try both delivery conditions and inspect your event record.
+          </p>
+          <div class="studio-grid">
+            <div class="viewer">
+              <div class="viewer-bar">
+                <span class="live-dot"></span
+                ><strong id="viewer-title">Booster K1</strong
+                ><span id="viewer-kind">3D model</span>
+              </div>
+              <div id="viewport">
+                <img
+                  src="/assets/booster-k1.webp"
+                  alt="Booster K1 model preview"
+                  id="model-preview"
+                />
+                <div class="tablet-cue" hidden>
+                  <div class="cue-device">
+                    <span>Direction matching</span><i id="screen-arm"></i
+                    ><b id="screen-status">Ready</b>
+                  </div>
+                </div>
+              </div>
+              <div class="viewer-foot">
+                <span id="view-hint">Drag to rotate the model</span
+                ><button id="view-reset" class="plain">Reset view</button>
+              </div>
+            </div>
+            <div class="console">
+              <div class="console-head">
+                <span class="kicker">Direction matching</span
+                ><span class="sim-label">Simulation</span>
+              </div>
+              <fieldset>
+                <legend>Cue source</legend>
+                <div class="seg" id="mode">
+                  <button aria-pressed="true" data-mode="robot">
+                    Robot + iPad</button
+                  ><button aria-pressed="false" data-mode="tablet">
+                    iPad only
+                  </button>
+                </div>
+              </fieldset>
+              <label class="pick" for="scenario"
+                >Trial<select id="scenario">
+                  <option value="match">Raised arm · “Up”</option>
+                  <option value="conflict">Lowered arm · “Up”</option>
+                  <option value="still">Still arm · “Down”</option>
+                </select></label
+              >
+              <button id="play" class="button primary wide">
+                Play cue <span aria-hidden="true">▶</span>
+              </button>
+              <div class="reply">
+                <span>iPad response</span
+                ><button disabled data-answer="up">↑ Up</button
+                ><button disabled data-answer="down">↓ Down</button>
+              </div>
+              <p class="status" id="trial-status" role="status">
+                Ready to run a trial.
+              </p>
+            </div>
+          </div>
+          <div class="record">
+            <div>
+              <p class="kicker">Event record</p>
+              <h3>From cue to response.</h3>
+              <p>
+                The field app tied task order, cue timing, taps and timeouts to
+                the same session. The robot bridge also reported movement
+                readiness. Run a trial above to generate a browser-only example.
+              </p>
+              <button id="export" class="text-link" disabled>
+                Download example JSON <span aria-hidden="true">↓</span>
+              </button>
+            </div>
+            <div class="logbox">
+              <div class="log-head">
+                <span>TRIAL EVENTS</span><span>RELATIVE TIME</span>
+              </div>
+              <ol id="events">
+                <li class="empty">Waiting for the first cue…</li>
+              </ol>
+            </div>
+          </div>
+          <details class="package" open>
+            <summary>Inside a field session package</summary>
+            <p>
+              The iPad saved a session record and task-specific files. In the
+              field-v4 workflow, a paired Mac checked file size, SHA-256 hashes
+              and media readability. Explore the structure below.
+            </p>
+            <div class="package-browser">
+              <div class="package-tabs" aria-label="Package components">
+                <button aria-pressed="true" data-file="0">
+                  Session manifest</button
+                ><button aria-pressed="false" data-file="1">
+                  Task timeline</button
+                ><button aria-pressed="false" data-file="2">
+                  Response artifacts</button
+                ><button aria-pressed="false" data-file="3">
+                  Quality checks
+                </button>
+              </div>
+              <div id="package-detail" aria-live="polite"></div>
+            </div>
+          </details>
+        </div>
+      </section>
+      <section class="chapter wrap" id="findings">
+        <p class="kicker"><span class="line"></span>Field findings</p>
+        <h2>When holding back counts.</h2>
+        <p class="section-lead">
+          Older adults were randomly assigned to two groups: fifteen used the
+          iPad alone and sixteen used it with K1. All 31 reached the end.
+          Looking at individual response types reveals patterns that a single
+          score would hide.
+        </p>
+        <div class="chart-card">
+          <div class="chart-copy">
+            <div class="seg" id="chart-tabs">
+              <button data-chart="direction" aria-pressed="true">
+                Direction</button
+              ><button data-chart="hand" aria-pressed="false">
+                Hand shape
+              </button>
+            </div>
+            <h3 id="chart-title"></h3>
+            <p id="chart-story"></p>
+            <div class="legend">
+              <span>Tablet</span><span>Tablet + robot</span>
+            </div>
+          </div>
+          <div id="chart" class="chart" aria-live="polite"></div>
+        </div>
+        <details class="outcomes">
+          <summary>
+            See outcomes for all seven tasks <span aria-hidden="true">＋</span>
+          </summary>
+          <p>
+            Each row uses its own response unit. Eligible participants are
+            listed in tablet / robot order. Rates describe these groups and do
+            not form a clinical score.
+          </p>
+          <div
+            class="table-scroll"
+            tabindex="0"
+            aria-label="Task outcomes, horizontally scrollable"
+          >
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Task / measure</th>
+                  <th scope="col">Tablet</th>
+                  <th scope="col">Tablet + robot</th>
+                  <th scope="col">Eligible people</th>
+                </tr>
+              </thead>
+              <tbody id="outcome-rows"></tbody>
+            </table>
+          </div>
+          <p>
+            Drawing allowed corrections and the tutorials differed between
+            conditions. Hand-shape counts use 305 recorded windows. Delayed
+            recognition requires standard three-target encoding.
+          </p>
+          <a class="text-link" href="/outcomes.csv" download
+            >Download aggregate table ↓</a
+          >
+        </details>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <a class="brand" href="#main"
+          ><span class="brandmark" aria-hidden="true"
+            ><i></i><i></i><i></i></span
+          >Robot Cues</a
+        ><span>Human–robot interaction · University of Hawaiʻi at Mānoa</span
+        ><a href="https://github.com/YangQiantwx/robot-cues">Project code ↗</a>
+      </div>
+    </footer>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,175 @@
+{
+  "taskOrder": [
+    "conversation",
+    "cube",
+    "memory",
+    "subtraction",
+    "hand",
+    "direction",
+    "recognition"
+  ],
+  "tasks": {
+    "conversation": {
+      "appTaskId": "realtime_conversation",
+      "items": [
+        "day",
+        "month",
+        "year",
+        "day_of_week",
+        "place",
+        "city",
+        "morning_activity",
+        "nice_weather_activity",
+        "sentence_a",
+        "sentence_b"
+      ],
+      "responseSource": "eight current-script prompts via typed participant response; full date yields three required fields in the app; no speech recognition or scoring in this demo",
+      "studyScoringDifference": "paper uses eight scored response categories, excluding unclear or unasked; ten app prompt items are not ten independent study scores",
+      "promptOrder": [
+        "full_date",
+        "day_of_week",
+        "place",
+        "city",
+        "morning_activity",
+        "nice_weather_activity",
+        "sentence_a",
+        "sentence_b"
+      ]
+    },
+    "cube": {
+      "appTaskId": "cube",
+      "legacyTaskId": "task1",
+      "stages": [
+        "phase1_formal",
+        "phase2_formal"
+      ],
+      "formalPhaseLimitMs": 90000,
+      "phase1FormalSequence": [
+        "1",
+        "A",
+        "2",
+        "B",
+        "3",
+        "C",
+        "4",
+        "D"
+      ],
+      "phase2FormalBaseEdges": [
+        "1-A",
+        "A-2",
+        "2-B",
+        "B-3",
+        "3-C",
+        "C-4",
+        "4-D"
+      ]
+    },
+    "memory": {
+      "appTaskId": "task2_memory",
+      "legacyTaskId": "task2",
+      "stageLimitMs": 60000,
+      "sequenceTiming": "For Animals and Fruits, the 60-second response window begins after local sequence audio ends; pictures appear 700 ms later, following Task2.tsx. Transportation starts its 60-second window on stage entry. No Start or stage-briefing overlay is shown.",
+      "stages": [
+        {
+          "id": "animals-sequence",
+          "kind": "sequence",
+          "items": [
+            "Cat",
+            "Dog",
+            "Lion",
+            "Tiger",
+            "Elephant",
+            "Monkey"
+          ],
+          "targetCount": 4,
+          "title": "Animals"
+        },
+        {
+          "id": "fruits-sequence",
+          "kind": "sequence",
+          "items": [
+            "Apple",
+            "Banana",
+            "Grapes",
+            "Pineapple",
+            "Watermelon",
+            "Pear"
+          ],
+          "targetCount": 4,
+          "title": "Fruits"
+        },
+        {
+          "id": "transport-recall",
+          "kind": "recall",
+          "items": [
+            "Car",
+            "Bus",
+            "Bicycle",
+            "Train",
+            "Airplane",
+            "Ship"
+          ],
+          "targetCount": 3,
+          "title": "Transportation"
+        }
+      ],
+      "demoSequences": {
+        "animals-sequence": [
+          "Dog",
+          "Cat",
+          "Lion",
+          "Elephant"
+        ],
+        "fruits-sequence": [
+          "Apple",
+          "Pear",
+          "Banana",
+          "Grapes"
+        ]
+      }
+    },
+    "subtraction": {
+      "appTaskId": "subtract7",
+      "limitMs": 60000,
+      "start": 100,
+      "step": 7,
+      "input": "ink strokes and optional manual transcription"
+    },
+    "hand": {
+      "appTaskId": "hand_gesture",
+      "tutorialTrialsPerRule": 0,
+      "formalTrialsPerRule": 5,
+      "formalWindowMs": 5000,
+      "rules": [
+        "copy",
+        "opposite"
+      ],
+      "responseSource": "explicit tap stands in for camera detection"
+    },
+    "direction": {
+      "appTaskId": "gate_go",
+      "legacyTaskId": "task_gate_go",
+      "tutorialTrials": 0,
+      "formalTrials": 5,
+      "responseWindowMs": 5000,
+      "conditions": [
+        "raise_up",
+        "lower_down",
+        "raise_down",
+        "lower_up",
+        "still_down"
+      ],
+      "responseSource": "real Up/Down button taps; withholding means no tap until timeout; local recorded speech and simulated screen/robot-arm cues",
+      "studyRule": "two matching, two conflicting, one no-movement formal trials; all spoken cues Up or Down; 5-second window begins after local cue audio ends; opens at formal trial one without ready/practice screens",
+      "currentAppDifference": "native-ipad-v4 also defines trick sentences with cueType none; not used in this study-rule demo"
+    },
+    "recognition": {
+      "appTaskId": "final_recall",
+      "limitMs": 60000,
+      "targetCount": 3,
+      "optionsCount": 9,
+      "targetSource": "transport-recall selections in this demo session",
+      "optionRule": "Selected transport targets plus enough non-transport distractors to total nine, following src/features/tasks/finalRecallWords.ts; the demo fixes distractor order for repeatability instead of native shuffling. Direct recognition entry seeds three synthetic targets and logs that fact."
+    }
+  }
+}

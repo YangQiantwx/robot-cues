@@ -1,0 +1,9 @@
+measure,tablet,tablet_robot,eligible_tablet,eligible_robot
+Conversation · mean score,92.7%,89.2%,15,16
+Path · correct final drawing,11/15 (73.3%),16/16 (100%),15,16
+Cube · correct final drawing,9/15 (60.0%),9/16 (56.3%),15,16
+Picture memory · correct ordered positions,88/116 (75.9%),94/128 (73.4%),15,16
+Subtraction · mean correct steps,3.57,4.38,14,16
+Hand shape · required shape seen,127/150 (84.7%),125/155 (80.6%),15,16
+Direction matching · correct trials,54/75 (72.0%),66/80 (82.5%),15,16
+Delayed recognition · target hits,38/42 (90.5%),38/45 (84.4%),14,15
