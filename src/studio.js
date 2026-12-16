@@ -47,6 +47,7 @@ function viewMode() {
   byId("view-reset").hidden = tablet || fallback;
 }
 function useFallback() {
+  model = null;
   fallback = true;
   viewMode();
 }
@@ -103,6 +104,7 @@ function event(name, detail = {}) {
   list.scrollTop = list.scrollHeight;
 }
 function updateControls() {
+  byId("studio").dataset.phase = phase;
   buttons().forEach((b) => (b.disabled = phase !== "window"));
   byId("play").disabled = ["moving", "speaking", "window"].includes(phase);
   byId("play").firstChild.textContent =
@@ -216,6 +218,14 @@ function deliver() {
 }
 byId("play").addEventListener("click", () => {
   stop();
+  // On stacked layouts the play button can be in view while the cue is offscreen.
+  if (window.matchMedia("(max-width: 800px)").matches) {
+    const top = host.getBoundingClientRect().top;
+    const bottom = document.querySelector(".reply").getBoundingClientRect().bottom;
+    if (top < 60 || bottom > window.innerHeight) {
+      host.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+  }
   phase = "moving";
   const config = scenarios[byId("scenario").value];
   trial = {

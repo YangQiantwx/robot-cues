@@ -5,8 +5,8 @@ body.hri-demo-open {
   position: fixed;
   inset: 0;
   z-index: 2147483000;
-  background: #e9eee9;
-  color: #18302e;
+  background: #eaf0f7;
+  color: #0e2950;
   font-family:
     Inter,
     -apple-system,
@@ -50,7 +50,7 @@ body.hri-demo-open {
   align-items: center;
   justify-content: space-between;
   padding: 0 22px;
-  background: #163a3b;
+  background: #131f32;
   color: #fff;
   box-shadow: 0 2px 12px #20363124;
 }
@@ -63,20 +63,20 @@ body.hri-demo-open {
 #demo-root .hd-brand strong {
   font-size: 21px;
   letter-spacing: -0.035em;
-  font-weight: 750;
+  font-weight: 650;
 }
 #demo-root .hd-index {
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.16em;
-  color: #b3d0c8;
+  color: #bdd2f0;
 }
 #demo-root .hd-demo-tag {
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.14em;
-  color: #1b3a36;
-  background: #d9eabb;
+  color: #0e2950;
+  background: #dae9ff;
   border-radius: 2px;
   padding: 5px 7px;
 }
@@ -97,17 +97,17 @@ body.hri-demo-open {
   display: flex;
   flex-direction: column;
   background: #fff;
-  border: 1px solid #d2ddd8;
+  border: 1px solid #d4deeb;
   padding: 18px 11px;
-  border-radius: 5px;
+  border-radius: 15px;
   box-shadow: 0 4px 20px #2b4c4212;
 }
 #demo-root .hd-nav-label,
 #demo-root .hd-panel-head {
   font-size: 11px;
   font-weight: 800;
-  letter-spacing: 0.13em;
-  color: #607c76;
+  letter-spacing: 0.055em;
+  color: #40526b;
 }
 #demo-root .hd-nav-label {
   padding: 0 10px 14px;
@@ -115,7 +115,7 @@ body.hri-demo-open {
 #demo-root .hd-nav-item {
   border: 0;
   background: transparent;
-  color: #3b5550;
+  color: #40526b;
   display: grid;
   grid-template-columns: 25px 1fr 13px;
   text-align: left;
@@ -123,25 +123,25 @@ body.hri-demo-open {
   gap: 6px;
   padding: 11px 10px;
   margin: 1px 0;
-  border-radius: 3px;
+  border-radius: 10px;
   font-size: 13px;
   font-weight: 650;
   line-height: 1.2;
 }
 #demo-root .hd-nav-item span {
   font-size: 11px;
-  color: #8a9d98;
+  color: #40526b;
 }
 #demo-root .hd-nav-item i {
   font-style: normal;
   color: #2f7859;
 }
 #demo-root .hd-nav-item:hover {
-  background: #edf4ec;
+  background: #e4efff;
 }
 #demo-root .hd-nav-item.selected {
-  background: #dfece1;
-  color: #16483c;
+  background: #e4efff;
+  color: #0e2950;
 }
 #demo-root .hd-nav-bottom {
   margin-top: auto;
@@ -152,8 +152,8 @@ body.hri-demo-open {
 #demo-root .hd-participant,
 #demo-root .hd-logs {
   background: #fff;
-  border: 1px solid #d2ddd8;
-  border-radius: 5px;
+  border: 1px solid #d4deeb;
+  border-radius: 15px;
   box-shadow: 0 4px 20px #2b4c4212;
   display: flex;
   flex-direction: column;
@@ -168,7 +168,7 @@ body.hri-demo-open {
   flex: none;
 }
 #demo-root .hd-panel-head b {
-  color: #244e44;
+  color: #0e2950;
 }
 #demo-root .hd-ipad {
   background: #131e27;
@@ -184,7 +184,7 @@ body.hri-demo-open {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  color: #d6e1df;
+  color: #bdd2f0;
   font-size: 11px;
   letter-spacing: 0.02em;
   min-height: 16px;
@@ -193,7 +193,7 @@ body.hri-demo-open {
 #demo-root .hd-ipad-bar > span:last-child {
   text-align: right;
   font-weight: 800;
-  color: #d8e7be;
+  color: #bdd2f0;
 }
 #demo-root .hd-camera {
   width: 7px;
@@ -205,7 +205,7 @@ body.hri-demo-open {
 #demo-root .hd-ipad-content {
   flex: 1;
   min-height: 0;
-  background: #fbfaf5;
+  background: #f6f8fb;
   border-radius: 7px;
   padding: 22px;
   overflow: auto;
@@ -214,7 +214,7 @@ body.hri-demo-open {
 #demo-root .hd-source {
   font-size: 11px;
   line-height: 1.45;
-  color: #697c77;
+  color: #40526b;
   margin: 10px 1px 0;
   flex: none;
 }
@@ -235,13 +235,13 @@ body.hri-demo-open {
   font-size: clamp(24px, 2.2vw, 36px);
   line-height: 1.1;
   letter-spacing: -0.045em;
-  color: #173b37;
+  color: #0e2950;
   margin: 0;
   font-weight: 760;
 }
 #demo-root .hd-progress {
   font-size: 12px;
-  color: #8a653d;
+  color: #075fc9;
   font-weight: 800;
   letter-spacing: 0.11em;
   display: flex;
@@ -250,9 +250,9 @@ body.hri-demo-open {
 }
 #demo-root .hd-pill {
   display: inline-flex;
-  background: #e6f0e6;
-  border: 1px solid #c6d7c7;
-  color: #315e51;
+  background: #e4efff;
+  border: 1px solid #d4deeb;
+  color: #054794;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.04em;
@@ -263,7 +263,7 @@ body.hri-demo-open {
 #demo-root .hd-instruction {
   font-size: clamp(16px, 1.2vw, 20px);
   line-height: 1.4;
-  color: #334c48;
+  color: #40526b;
   margin: 0;
   max-width: 680px;
 }
@@ -271,8 +271,8 @@ body.hri-demo-open {
   display: flex;
   align-items: center;
   gap: 17px;
-  background: #edf2eb;
-  border-left: 5px solid #577f65;
+  background: #e4efff;
+  border-left: 5px solid #075fc9;
   padding: 16px 18px;
   min-height: 92px;
 }
@@ -289,7 +289,7 @@ body.hri-demo-open {
   border: 2px solid currentColor;
   border-radius: 7px;
   font-size: 27px;
-  color: #557765;
+  color: #075fc9;
 }
 #demo-root .hd-cue.robot .hd-cue-icon {
   border-radius: 50%;
@@ -297,7 +297,7 @@ body.hri-demo-open {
 }
 #demo-root .hd-cue small {
   display: block;
-  color: #6a807a;
+  color: #40526b;
   font-size: 10px;
   letter-spacing: 0.12em;
   font-weight: 800;
@@ -306,7 +306,7 @@ body.hri-demo-open {
 #demo-root .hd-cue strong {
   font-size: clamp(16px, 1.25vw, 21px);
   font-weight: 720;
-  color: #25453e;
+  color: #0e2950;
 }
 #demo-root .hd-actions,
 .hd-hand-options {
@@ -316,10 +316,10 @@ body.hri-demo-open {
   align-items: center;
 }
 #demo-root .hd-btn {
-  border: 1px solid #b9cdc4;
+  border: 1px solid #d4deeb;
   background: #fff;
-  color: #27534a;
-  border-radius: 3px;
+  color: #054794;
+  border-radius: 10px;
   padding: 10px 14px;
   font-size: 13px;
   font-weight: 750;
@@ -327,20 +327,20 @@ body.hri-demo-open {
   box-shadow: none;
 }
 #demo-root .hd-btn:hover {
-  background: #e8f1e9;
+  background: #e4efff;
 }
 #demo-root .hd-btn.primary {
-  background: #21594e;
+  background: #075fc9;
   color: #fff;
-  border-color: #21594e;
+  border-color: #075fc9;
 }
 #demo-root .hd-btn.primary:hover {
-  background: #174a40;
+  background: #054794;
 }
 #demo-root .hd-btn.active {
-  background: #d9eac7;
-  color: #1d4739;
-  border-color: #9ec38f;
+  background: #dae9ff;
+  color: #0e2950;
+  border-color: #bdd2f0;
 }
 #demo-root .hd-btn.choice {
   font-size: 18px;
@@ -352,17 +352,17 @@ body.hri-demo-open {
   cursor: not-allowed;
 }
 #demo-root .hd-top .hd-btn {
-  border-color: #63817d;
-  color: #f0f5ed;
-  background: #234949;
+  border-color: #56708a;
+  color: #edf5ff;
+  background: #213856;
   min-height: 34px;
   padding: 7px 11px;
   font-size: 12px;
 }
 #demo-root .hd-top .hd-btn.active {
-  background: #d9eac7;
-  border-color: #d9eac7;
-  color: #173e39;
+  background: #dae9ff;
+  border-color: #dae9ff;
+  color: #0e2950;
 }
 #demo-root .hd-top .hd-close {
   width: 36px;
@@ -370,29 +370,29 @@ body.hri-demo-open {
   font-size: 25px;
   line-height: 15px;
   padding: 0;
-  background: #102d31;
+  background: #131f32;
 }
 #demo-root .hd-field {
   display: grid;
   gap: 5px;
   font-size: 12px;
   font-weight: 750;
-  color: #536c66;
+  color: #40526b;
 }
 #demo-root .hd-field textarea,
 #demo-root .hd-field input {
-  border: 1px solid #bfcfc7;
+  border: 1px solid #d4deeb;
   background: #fff;
-  border-radius: 3px;
+  border-radius: 10px;
   padding: 10px;
-  color: #1a3933;
+  color: #0e2950;
   min-width: 0;
   font-size: 18px;
   resize: vertical;
 }
 #demo-root .hd-micro {
   font-size: 11px;
-  color: #758b84;
+  color: #40526b;
   margin: 0;
 }
 #demo-root .hd-complete {
@@ -407,7 +407,7 @@ body.hri-demo-open {
 }
 #demo-root .hd-complete p {
   font-size: 18px;
-  color: #516d65;
+  color: #40526b;
   margin: 0;
 }
 #demo-root .hd-complete-mark {
@@ -426,12 +426,12 @@ body.hri-demo-open {
   max-height: 430px;
   flex: 1;
   touch-action: manipulation;
-  background: #f7f6ef;
-  border: 1px solid #dbe2d5;
-  border-radius: 3px;
+  background: #f6f8fb;
+  border: 1px solid #d4deeb;
+  border-radius: 10px;
 }
 #demo-root .hd-cube-lines line {
-  stroke: #377466;
+  stroke: #075fc9;
   stroke-width: 1.25;
   stroke-linecap: round;
 }
@@ -444,22 +444,22 @@ body.hri-demo-open {
 }
 #demo-root .hd-node circle {
   fill: #fff;
-  stroke: #2a6055;
+  stroke: #075fc9;
   stroke-width: 0.85;
 }
 #demo-root .hd-node.anchor circle {
-  fill: #d7eab5;
+  fill: #dae9ff;
   stroke: #b46d31;
   stroke-width: 1.4;
 }
 #demo-root .hd-node text {
-  fill: #1d4942;
+  fill: #0e2950;
   font-size: 5px;
   font-weight: 800;
   pointer-events: none;
 }
 #demo-root .hd-node:hover circle {
-  fill: #e6f2e5;
+  fill: #e4efff;
 }
 #demo-root .hd-memory {
   justify-content: flex-start;
@@ -473,10 +473,10 @@ body.hri-demo-open {
   flex: 1;
 }
 #demo-root .hd-picture {
-  border: 2px solid #d2ddd2;
+  border: 2px solid #d4deeb;
   background: #fff;
   position: relative;
-  border-radius: 3px;
+  border-radius: 10px;
   min-height: 100px;
   display: flex;
   flex-direction: column;
@@ -484,12 +484,12 @@ body.hri-demo-open {
   justify-content: center;
   padding: 8px;
   gap: 4px;
-  color: #23463f;
+  color: #0e2950;
   font-weight: 700;
 }
 #demo-root .hd-picture.selected {
-  border-color: #2c765f;
-  background: #e9f4e9;
+  border-color: #075fc9;
+  background: #e4efff;
 }
 #demo-root .hd-picture img {
   max-height: 100px;
@@ -501,7 +501,7 @@ body.hri-demo-open {
   position: absolute;
   top: 4px;
   right: 6px;
-  background: #1e7054;
+  background: #075fc9;
   color: #fff;
   border-radius: 50%;
   width: 22px;
@@ -513,7 +513,7 @@ body.hri-demo-open {
 #demo-root .hd-selection-count {
   font-size: 12px;
   font-weight: 800;
-  color: #456b5c;
+  color: #054794;
 }
 #demo-root .hd-sub {
   justify-content: flex-start;
@@ -522,7 +522,7 @@ body.hri-demo-open {
   width: 100%;
   height: 44%;
   min-height: 160px;
-  border: 2px dashed #c4d2c8;
+  border: 2px dashed #d4deeb;
   background: #fff;
   touch-action: none;
   border-radius: 2px;
@@ -600,22 +600,22 @@ body.hri-demo-open {
   gap: 8px;
 }
 #demo-root .hd-word {
-  border: 1px solid #b9cfc5;
-  border-radius: 3px;
+  border: 1px solid #d4deeb;
+  border-radius: 10px;
   background: #fff;
   padding: 18px 10px;
   text-align: center;
-  color: #254940;
+  color: #0e2950;
   font-size: 17px;
   font-weight: 720;
 }
 #demo-root .hd-word.selected {
-  background: #dfeddf;
-  border: 2px solid #327958;
+  background: #e4efff;
+  border: 2px solid #075fc9;
 }
 #demo-root .hd-word span {
   margin-left: 8px;
-  color: #307a57;
+  color: #054794;
 }
 #demo-root .hd-logs .hd-panel-head {
   margin-bottom: 12px;
@@ -642,10 +642,10 @@ body.hri-demo-open {
   flex: 1;
   min-height: 0;
   margin: 0;
-  background: #102b2e;
-  color: #d2e6df;
+  background: #131f32;
+  color: #edf5ff;
   padding: 16px;
-  border-radius: 3px;
+  border-radius: 10px;
   tab-size: 2;
   user-select: text;
 }
@@ -655,7 +655,7 @@ body.hri-demo-open {
 #demo-root .hd-json-note {
   flex: none;
   padding: 9px 0 0;
-  color: #748b84;
+  color: #40526b;
   font-size: 11px;
 }
 @media (max-width: 1150px) {
@@ -738,9 +738,9 @@ body.hri-demo-open {
   min-height: 26px;
 }
 #demo-root .hd-timer-control .hd-btn {
-  background: #dbeabe;
-  border-color: #dbeabe;
-  color: #153d35;
+  background: #dae9ff;
+  border-color: #dae9ff;
+  color: #0e2950;
   font-size: 10px;
   min-height: 25px;
   padding: 2px 8px;
@@ -750,9 +750,9 @@ body.hri-demo-open {
   flex: 1;
   display: grid;
   place-items: center;
-  background: #eff3ec;
-  border: 1px dashed #bdcfc1;
-  color: #57736a;
+  background: #f6f8fb;
+  border: 1px dashed #d4deeb;
+  color: #40526b;
   font-weight: 700;
   font-size: 18px;
   text-align: center;
@@ -762,7 +762,7 @@ body.hri-demo-open {
   font-size: 11px;
   font-style: normal;
   font-weight: 500;
-  color: #647c72;
+  color: #40526b;
   margin-top: 6px;
 }
 #demo-root .hd-hand-signal {
@@ -771,14 +771,14 @@ body.hri-demo-open {
   justify-content: center;
   gap: 26px;
   min-height: 165px;
-  background: #edf2ed;
-  border: 1px solid #d8e4d9;
+  background: #f0f4fa;
+  border: 1px solid #d4deeb;
 }
 #demo-root .hd-hand-signal small {
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.1em;
-  color: #577367;
+  color: #40526b;
 }
 #demo-root .hd-hand-signal .hd-arm {
   margin: 0;
@@ -844,10 +844,7 @@ body.hri-demo-open {
 
 /* Speaking mode: participant UI first; live JSON is available on demand. */
 #demo-root {
-  font-family:
-    "Source Sans Pro",
-    -apple-system,
-    sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
   font-size: 18px;
 }
 #demo-root .hd-main.without-logs {
@@ -860,10 +857,10 @@ body.hri-demo-open {
   display: none !important;
 }
 #demo-root .hd-brand strong {
-  font-size: 27px;
+  font-size: 23px;
 }
 #demo-root .hd-nav-item {
-  font-size: 17px;
+  font-size: 15px;
   padding: 13px 10px;
 }
 #demo-root .hd-nav-item span {
@@ -879,14 +876,14 @@ body.hri-demo-open {
 }
 #demo-root .hd-task {
   max-width: 960px;
-  gap: 20px;
+  gap: 16px;
 }
 #demo-root .hd-task h2,
 #demo-root .hd-complete h2 {
   font-size: 36px;
 }
 #demo-root .hd-instruction {
-  font-size: 25px;
+  font-size: 21px;
   line-height: 1.3;
   max-width: 900px;
 }

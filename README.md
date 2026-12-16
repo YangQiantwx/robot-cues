@@ -1,12 +1,14 @@
 # Robot Cues
 
-A public, interactive companion to a University of Hawaiʻi at Mānoa human–robot interaction study. Thirty-one older adults were randomly assigned to use the iPad alone (15) or with a Booster K1 (16). The site follows the seven-task protocol, illustrates the session record and reports descriptive aggregate outcomes.
+When a robot gives the cue, do people know when to respond? We compared gestures from a Booster K1 with on-screen cues in two tasks from a seven-task iPad app. Thirty-one older adults used the iPad alone (15) or with K1 (16) in a randomized field study at two sites.
 
-Live site: https://robot-cues.pages.dev
+[Try the seven tasks](https://robot-cues.pages.dev/#protocol) · [Compare responses](https://robot-cues.pages.dev/#findings) · [Study data](https://robot-cues.pages.dev/outcomes.csv)
+
+[![Booster K1 and the picture memory task](public/assets/study-preview.jpg)](https://robot-cues.pages.dev/)
 
 ## Run locally
 
-Use Node 20.19 or newer. Run `npm ci` and `npm run dev`. `npm run build` writes the static production site to `dist/`. Cloudflare Pages serves that directory with no database or server functions.
+Use Node 20.19 or newer. Run `npm ci` and `npm run dev`. Run `node --test` to check how the outcomes table reads the CSV. `npm run build` writes the static production site to `dist/`. Cloudflare Pages serves that directory with no database or server functions.
 
 ## Content and evidence
 
@@ -14,4 +16,4 @@ Use Node 20.19 or newer. Run `npm ci` and `npm run dev`. `npm run build` writes 
 - `public/tasks/` contains browser adaptations of the field iPad tasks. They open directly at a formal trial and simulate staff, camera and robot actions. The picture-memory and delayed-recognition tasks share the three selected targets. Input stays in browser memory unless the visitor downloads it.
 - `src/studio.js` runs an illustrated direction-matching trial on a local browser clock. Events, motion acknowledgement and poses in this view are synthetic. The first tap in the five-second response window determines its outcome. Waiting for the window to close is itself an observable response.
 - The field package illustration follows the native iPad v4 storage contract. The example JSON is a simplified teaching format. The website includes no field session files, individual scores or participant media. The aggregate figures describe this sample and no diagnostic cutoff is used.
-- Public visual materials include a K1 product image and task stimuli reused from the project. The joint hierarchy and simplified mesh in `public/assets/booster-k1.glb` derive from Booster Robotics’ K1 22-DoF URDF and STL assets. Their BSD 3-Clause notice is in `public/assets/booster-license.txt`. Source: https://github.com/BoosterRobotics/booster_assets
+- Public visual materials include a K1 product image, [a rendered motion sequence](https://github.com/YangQiantwx/YangQiantwx.github.io/blob/main/scripts/robot.py) and task stimuli reused from the project. The joint hierarchy and simplified mesh in `public/assets/booster-k1.glb` derive from Booster Robotics’ K1 22-DoF URDF and STL assets. Their BSD 3-Clause notice is in `public/assets/booster-license.txt`. Source: https://github.com/BoosterRobotics/booster_assets

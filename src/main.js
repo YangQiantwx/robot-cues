@@ -1,123 +1,137 @@
 import "./style.css";
 import "./studio.js";
 import { tasks, charts } from "./content.js";
+import { parseOutcomes } from "./outcomes.js";
 
-const list = document.getElementById("task-list"),
-  detail = document.getElementById("task-detail");
+const list = document.getElementById("task-list");
+const detail = document.getElementById("task-detail");
+const tryTask = document.getElementById("try-task");
+let selectedTask;
+
 function selectTask(index) {
-  const t = tasks[index];
-  [...list.children].forEach((button, i) =>
+  const task = tasks[index];
+  selectedTask = task;
+  detail.dataset.task = task.id;
+  taskButtons.forEach((button, i) =>
     button.setAttribute("aria-pressed", String(i === index)),
   );
-  detail.innerHTML =
-    '<div class="detail-head"><span class="kicker">Task ' +
-    String(index + 1).padStart(2, "0") +
-    ' / 07</span><span class="mono">' +
-    (["hand", "direction"].includes(t.id) ? "Embodied cue" : "iPad task") +
-    "</span></div>" +
-    "<div><h3>" +
-    t.action +
-    '</h3><p class="detail-copy">' +
-    t.description +
-    '</p></div><div class="sample">' +
-    t.sample +
-    "</div>" +
-    '<div class="detail-bottom"><p><b>Recorded</b><br>' +
-    t.record +
-    '</p><button class="button" id="try-task">Try task ↗</button></div>';
-  detail.querySelector("button").onclick = async (e) => {
-    const trigger = e.currentTarget;
-    try {
-      await window.HRIDemo.open(t.id);
-    } catch {
-      trigger.textContent = "Retry task ↗";
-    }
-  };
+  detail.querySelector(".kicker").textContent =
+    `Task ${index + 1} of ${tasks.length} · ${task.title}`;
+  detail.querySelector(".mono").textContent =
+    ["hand", "direction"].includes(task.id) ? "iPad or K1 cue" : "iPad task";
+  detail.querySelector("h3").textContent = task.action;
+  detail.querySelector(".detail-copy").textContent = task.description;
+  // Only samples contain authored markup from content.js.
+  detail.querySelector(".sample").innerHTML = task.sample;
+  detail.querySelector(".detail-bottom span").textContent = task.record;
+  tryTask.textContent = "Try task";
 }
-tasks.forEach((t, i) => {
-  const b = document.createElement("button");
-  b.innerHTML =
-    "<small>" +
-    String(i + 1).padStart(2, "0") +
-    "</small>" +
-    t.title +
-    '<span class="chev" aria-hidden="true">›</span>';
-  b.onclick = () => selectTask(i);
-  list.append(b);
+
+const taskButtons = tasks.map((task, index) => {
+  const button = document.createElement("button");
+  // Paths are authored locally alongside each protocol entry.
+  button.dataset.task = task.id;
+  button.setAttribute("aria-controls", "task-detail");
+  button.innerHTML = `<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+    <path d="${task.icon}" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg><span>${task.title}</span>`;
+  button.addEventListener("click", () => selectTask(index));
+  return button;
+});
+list.append(...taskButtons);
+tryTask.addEventListener("click", async () => {
+  const task = selectedTask;
+  try {
+    await window.HRIDemo.open(task.id);
+  } catch {
+    if (selectedTask === task) tryTask.textContent = "Retry task ↗";
+  }
 });
 selectTask(0);
+document.querySelector(".slate").addEventListener("click", () => {
+  selectTask(tasks.findIndex((task) => task.id === "memory"));
+});
+
+function chartBar(name, count, total, className) {
+  const percent = ((100 * count) / total).toFixed(1);
+  const row = document.createElement("div");
+  row.className = `chart-row ${className}`;
+  row.setAttribute(
+    "aria-label",
+    `${name} ${count} of ${total}, ${percent} percent`,
+  );
+  const track = document.createElement("div");
+  track.className = "track";
+  const fill = document.createElement("i");
+  fill.className = "fill";
+  fill.style.setProperty("--width", `${percent}%`);
+  track.append(fill);
+  const label = document.createElement("span");
+  label.textContent = name;
+  const rate = document.createElement("strong");
+  rate.textContent = percent + "%";
+  const caption = document.createElement("small");
+  caption.textContent = `${count}/${total}`;
+  row.append(label, track, rate, caption);
+  return row;
+}
+
+function chartGroup([label, tabletCount, tabletTotal, robotCount, robotTotal]) {
+  const group = document.createElement("div");
+  group.className = "chart-group";
+  const heading = document.createElement("h4");
+  heading.textContent = label;
+  group.append(
+    heading,
+    chartBar("iPad only", tabletCount, tabletTotal, "tablet"),
+    chartBar("iPad + K1", robotCount, robotTotal, "robot"),
+  );
+  return group;
+}
+
+const chartButtons = document.querySelectorAll("[data-chart]");
+const chartGroups = new Map();
 function changeChart(id) {
   const chart = charts[id];
   document.getElementById("chart-title").textContent = chart.title;
   document.getElementById("chart-story").textContent = chart.story;
-  document
-    .querySelectorAll("[data-chart]")
-    .forEach((b) =>
-      b.setAttribute("aria-pressed", String(b.dataset.chart === id)),
-    );
-  document.getElementById("chart").innerHTML = chart.rows
-    .map(([label, tn, td, rn, rd]) => {
-      const bar = (name, n, d, cls) => {
-        const p = ((100 * n) / d).toFixed(1);
-        return (
-          '<div class="chart-row ' +
-          cls +
-          '" aria-label="' +
-          name +
-          " " +
-          n +
-          " of " +
-          d +
-          ", " +
-          p +
-          ' percent"><div class="track"><i class="fill" style="--width:' +
-          p +
-          '%"></i></div><span>' +
-          n +
-          "/" +
-          d +
-          " · " +
-          p +
-          "%</span></div>"
-        );
-      };
-      return (
-        '<div class="chart-group"><h4>' +
-        label +
-        "</h4>" +
-        bar("Tablet", tn, td, "tablet") +
-        bar("Tablet plus robot", rn, rd, "robot") +
-        "</div>"
-      );
-    })
-    .join("");
+  chartButtons.forEach((button) =>
+    button.setAttribute("aria-pressed", String(button.dataset.chart === id)),
+  );
+  if (!chartGroups.has(id)) chartGroups.set(id, chart.rows.map(chartGroup));
+  document.getElementById("chart").replaceChildren(...chartGroups.get(id));
 }
-document
-  .querySelectorAll("[data-chart]")
-  .forEach((b) => (b.onclick = () => changeChart(b.dataset.chart)));
+chartButtons.forEach((button) =>
+  button.addEventListener("click", () => changeChart(button.dataset.chart)),
+);
 changeChart("direction");
+
+const outcomes = document.getElementById("outcome-rows");
 async function loadOutcomes() {
-  const table = document.getElementById("outcome-rows");
   const response = await fetch("/outcomes.csv");
-  if (response.ok) {
-    const csv = await response.text();
-    for (const row of csv.trim().split(/\r?\n/).slice(1)) {
-      const [measure, t, r, nt, nr] = row.split(",");
-      const tr = document.createElement("tr");
-      for (const [i, value] of [measure, t, r, nt + " / " + nr].entries()) {
-        const cell = document.createElement(i ? "td" : "th");
-        cell.textContent = value;
-        if (!i) cell.scope = "row";
-        tr.append(cell);
-      }
-      table.append(tr);
+  if (!response.ok) throw new Error(`Outcomes unavailable (${response.status})`);
+  const csv = await response.text();
+  const records = parseOutcomes(csv).map(([measure, tablet, robot, nt, nr]) => {
+    const tr = document.createElement("tr");
+    const heading = document.createElement("th");
+    heading.scope = "row";
+    heading.textContent = measure;
+    tr.append(heading);
+    for (const value of [tablet, robot, `${nt} / ${nr}`]) {
+      const cell = tr.insertCell();
+      cell.dataset.label = ["iPad only", "iPad + K1", "Eligible people"][cell.cellIndex - 1];
+      cell.textContent = value;
     }
-  }
+    return tr;
+  });
+  outcomes.replaceChildren(...records);
 }
 loadOutcomes().catch(() => {
-  document.getElementById("outcome-rows").innerHTML =
-    '<tr><td colspan="4">Use the CSV download below to read the table.</td></tr>';
+  const cell = outcomes.insertRow().insertCell();
+  cell.colSpan = 4;
+  cell.textContent = "Use the CSV download below to read the table.";
 });
+
 const files = [
   [
     "session/manifest.json",
@@ -140,16 +154,58 @@ const files = [
     "Quality checks and task clips accompany the response files. A missing response window stays distinguishable from a recorded window with no response.",
   ],
 ];
+const panel = document.getElementById("package-detail");
+const fileButtons = document.querySelectorAll("[data-file]");
 function showFile(index) {
   const [path, title, body] = files[index];
-  const panel = document.getElementById("package-detail");
-  panel.innerHTML =
-    "<code>" + path + "</code><h4>" + title + "</h4><p>" + body + "</p>";
-  document
-    .querySelectorAll("[data-file]")
-    .forEach((b, i) => b.setAttribute("aria-pressed", String(i === index)));
+  panel.querySelector("code").textContent = path;
+  panel.querySelector("h4").textContent = title;
+  panel.querySelector("p").textContent = body;
+  fileButtons.forEach((button, i) =>
+    button.setAttribute("aria-pressed", String(i === index)),
+  );
 }
-document
-  .querySelectorAll("[data-file]")
-  .forEach((b, i) => (b.onclick = () => showFile(i)));
+fileButtons.forEach((button, i) =>
+  button.addEventListener("click", () => showFile(i)),
+);
 showFile(0);
+
+// Only animate the hero while visible. A deliberate pause survives scrolling.
+const robot = document.getElementById("k1");
+const playback = document.getElementById("playback");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+let autoplay = !reduced.matches;
+let inView = false;
+function syncPlayback() {
+  if (!autoplay || !inView || document.hidden) return robot.pause();
+  robot.play().catch((error) => {
+    if (error.name !== "AbortError") autoplay = false;
+  });
+}
+function updateLabel() {
+  playback.classList.toggle("playing", !robot.paused);
+  playback.setAttribute("aria-label", (robot.paused ? "Play" : "Pause") + " robot animation");
+}
+robot.addEventListener("play", updateLabel);
+robot.addEventListener("pause", updateLabel);
+robot.addEventListener("error", () => {
+  playback.hidden = true;
+  robot.removeAttribute("src");
+  robot.load();
+}, { once: true });
+playback.hidden = false;
+playback.addEventListener("click", () => {
+  autoplay = robot.paused;
+  syncPlayback();
+});
+new IntersectionObserver(([entry]) => {
+  inView = entry.isIntersecting;
+  syncPlayback();
+}).observe(robot);
+document.addEventListener("visibilitychange", syncPlayback);
+reduced.addEventListener("change", () => {
+  if (reduced.matches) {
+    autoplay = false;
+    syncPlayback();
+  }
+});

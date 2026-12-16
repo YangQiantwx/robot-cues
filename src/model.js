@@ -13,21 +13,21 @@ export async function buildViewer(host, preview, onFallback) {
   );
   renderer.domElement.setAttribute("role", "img");
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(32, 1, 0.02, 30);
+  const camera = new THREE.PerspectiveCamera(36, 1, 0.02, 30);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enablePan = false;
   controls.enableZoom = false;
   controls.minPolarAngle = 0.45;
   controls.maxPolarAngle = Math.PI * 0.51;
-  const light = new THREE.HemisphereLight(0xfffbff, 0xa49db4, 2.4);
+  const light = new THREE.HemisphereLight(0xfffbff, 0x879db4, 2.4);
   scene.add(light);
   const key = new THREE.DirectionalLight(0xffffff, 2.5);
   key.position.set(2, 4, 2);
   scene.add(key);
-  const fill = new THREE.DirectionalLight(0xe1dbff, 1.1);
+  const fill = new THREE.DirectionalLight(0xddecff, 1.1);
   fill.position.set(-2, 2, -2);
   scene.add(fill);
-  let visible = false,
+  let disposed = false,
     frame = 0,
     roll = null,
     target = 0,
@@ -36,11 +36,11 @@ export async function buildViewer(host, preview, onFallback) {
   const axis = new THREE.Vector3(1, 0, 0),
     turn = new THREE.Quaternion();
   const redraw = () => {
-    if (visible) renderer.render(scene, camera);
+    if (!disposed) renderer.render(scene, camera);
   };
   function animate() {
     frame = 0;
-    if (!roll || !visible) return;
+    if (!roll || disposed) return;
     const next = roll.userData.angle + (target - roll.userData.angle) * 0.17;
     roll.userData.angle = Math.abs(target - next) < 0.002 ? target : next;
     roll.quaternion
@@ -51,31 +51,44 @@ export async function buildViewer(host, preview, onFallback) {
   }
   const reset = () => {
     camera.position.set(height * 1.78, height * 0.78, height * 0.73);
-    controls.target.set(0, height * 0.51, 0);
-    controls.update();
-    redraw();
+    controls.target.set(0, height * 0.54, 0);
+    controls.update(); // Dispatches change when the camera moves.
   };
+  let widthPx = 0;
+  let heightPx = 0;
   const resize = () => {
-    if (!host.clientHeight || !host.clientWidth) return;
-    renderer.setSize(host.clientWidth, host.clientHeight, false);
-    camera.aspect = host.clientWidth / host.clientHeight;
+    if (disposed) return;
+    const { clientWidth, clientHeight } = host;
+    if (!clientWidth || !clientHeight) return;
+    if (clientWidth === widthPx && clientHeight === heightPx) return;
+    widthPx = clientWidth;
+    heightPx = clientHeight;
+    renderer.setSize(widthPx, heightPx, false);
+    camera.aspect = widthPx / heightPx;
+    // Leave room for the raised hand and keep the arms visible in narrow views.
+    camera.fov = THREE.MathUtils.radToDeg(
+      2 * Math.atan(Math.tan(Math.PI / 10) / Math.min(1, camera.aspect)),
+    );
     camera.updateProjectionMatrix();
     redraw();
   };
-  function fallback() {
-    visible = false;
+  const observer = new ResizeObserver(resize);
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    observer.disconnect();
     cancelAnimationFrame(frame);
+    controls.removeEventListener("change", redraw);
     renderer.domElement.remove();
     controls.dispose();
     renderer.dispose();
     preview.hidden = false;
-    onFallback();
   }
   let file;
   try {
     file = await new GLTFLoader().loadAsync("/assets/booster-k1.glb");
   } catch (err) {
-    fallback();
+    dispose();
     throw err;
   }
   const model = file.scene;
@@ -85,7 +98,7 @@ export async function buildViewer(host, preview, onFallback) {
     const material = part.material.clone();
     const shell = part.name;
     const dark = /Head|Arm_[123]|hand_link|Hip_|Ankle|foot_link/i.test(shell);
-    material.color.set(dark ? 0x414352 : 0xbec1c9);
+    material.color.set(dark ? 0x273a51 : 0xd0d9e5);
     material.roughness = 0.53;
     part.material = material;
   });
@@ -99,7 +112,7 @@ export async function buildViewer(host, preview, onFallback) {
     base = roll.quaternion.clone();
     roll.userData.angle = 0;
   }
-  const grid = new THREE.GridHelper(height * 3.8, 24, 0xbeb6c9, 0xcfc7d9);
+  const grid = new THREE.GridHelper(height * 3.8, 24, 0xb5c7dd, 0xc3d6e7);
   grid.position.y = -0.004;
   grid.material.transparent = true;
   grid.material.opacity = 0.55;
@@ -107,7 +120,7 @@ export async function buildViewer(host, preview, onFallback) {
   const disc = new THREE.Mesh(
     new THREE.CircleGeometry(height * 0.26, 48),
     new THREE.MeshBasicMaterial({
-      color: 0x9f98a8,
+      color: 0x6783a6,
       transparent: true,
       opacity: 0.22,
       depthWrite: false,
@@ -118,19 +131,19 @@ export async function buildViewer(host, preview, onFallback) {
   scene.add(disc);
   host.prepend(renderer.domElement);
   preview.hidden = true;
-  visible = true;
   renderer.domElement.addEventListener(
     "webglcontextlost",
     (e) => {
       e.preventDefault();
-      fallback();
+      dispose();
+      onFallback();
     },
     { once: true },
   );
-  controls.addEventListener("change", redraw);
-  new ResizeObserver(resize).observe(host);
-  resize();
   reset();
+  controls.addEventListener("change", redraw);
+  observer.observe(host);
+  resize();
   return {
     reset,
     pose(direction) {
@@ -140,9 +153,10 @@ export async function buildViewer(host, preview, onFallback) {
           : direction === "down"
             ? Math.PI / 4
             : 0;
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches && roll)
-        roll.userData.angle = target;
       cancelAnimationFrame(frame);
+      if (!roll || roll.userData.angle === target) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+        roll.userData.angle = target;
       animate();
     },
   };
