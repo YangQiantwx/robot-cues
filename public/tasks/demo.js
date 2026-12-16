@@ -6,6 +6,28 @@
     location.href,
   );
   const BASE = new URL(".", SCRIPT_URL).href;
+  // The static host can return the whole file for a byte-range request.
+  // Prepare only the cues needed by this demo. Keep play() on the user's tap.
+  const cueURLs = new Map();
+  function prepareSounds(id) {
+    const names = id === "memory" ? ["memory-animals", "memory-fruits"]
+      : id === "direction" ? ["up", "down"] : [];
+    for (const name of names) {
+      if (cueURLs.has(name)) continue;
+      const url = new URL("demo-assets/" + name + ".wav", BASE);
+      cueURLs.set(name, url.href);
+      fetch(url)
+        .then((response) => response.ok ? response.blob() : null)
+        .then((blob) => {
+          if (blob?.type.startsWith("audio/")) cueURLs.set(name, URL.createObjectURL(blob));
+        })
+        .catch(() => {}); // The regular media URL remains available.
+    }
+  }
+  function cueAudio(name) {
+    return new Audio(cueURLs.get(name) || new URL("demo-assets/" + name + ".wav", BASE));
+  }
+  // The four page-scoped object URLs are released when the document is discarded.
   const IDS = [
     "conversation",
     "cube",
@@ -266,6 +288,7 @@
     }
     if (current === "memory" && session.tasks.memory?.playing) {
       session.tasks.memory.playing = false;
+      session.tasks.memory.textCue = false;
       session.tasks.memory.imagesVisible = false;
       session.tasks.memory.playCount = Math.max(
         0,
@@ -289,8 +312,8 @@
     } catch {}
     speech = null;
     if (activeAudio) {
+      activeAudio.onended = activeAudio.onerror = null;
       activeAudio.pause();
-      activeAudio.onended = null;
       activeAudio = null;
     }
     if (previewTimer) {
@@ -378,6 +401,7 @@
   }
   async function open(id) {
     if (!IDS.includes(id)) throw Error("Unknown demo task: " + id);
+    prepareSounds(id);
     await loadProtocol();
     if (current && current !== id) {
       suspendTimer();
@@ -825,7 +849,25 @@
         return `<button type="button" class="hd-picture ${index >= 0 ? "selected" : ""}" data-picture="${item}"><img src="${BASE}demo-assets/${file}" alt=""><span>${esc(item)}</span>${index >= 0 ? `<b>${recall ? "✓" : index + 1}</b>` : ""}</button>`;
       })
       .join("");
-    return `<div class="hd-task hd-memory"><div class="hd-progress">${esc(stage.title.toUpperCase())} · ${recall ? "Choose 3" : "Sequence of 4"} ${pill("60 s response")}</div>${!recall ? `${modeCue(x.playing ? "Listen to the four spoken names…" : x.imagesVisible ? "Now tap the pictures in the order you heard." : "Press Play to hear four names.", "local audio cue")}${actions(btn("memory-play", x.playCount ? "Replay" : "Play sequence", "", x.playCount >= 2 ? "disabled" : ""))}` : `${modeCue("Select three to remember for Final Recall.")}`}${recall || x.imagesVisible ? `<div class="hd-picture-grid">${cards}</div>` : `<div class="hd-memory-wait">${x.playing ? "Listen to the four names…" : "Press Play to hear four names."}</div>`}<div class="hd-selection-count">${x.selections.length} / ${stage.targetCount} selected</div>${actions(btn("memory-undo", "Undo"), btn("memory-clear", "Reset"), btn("memory-finish", recall ? "Confirm choices" : "Confirm order", "primary"), btn("memory-skip", "Skip part"))}</div>`;
+    const prompt = x.textCue ? "Memorize these four names."
+      : x.playing ? "Listen to the four spoken names."
+      : x.imagesVisible ? "Tap the pictures in the same order."
+      : x.playCount ? "Get ready to tap the pictures." : "Press Play to hear four names.";
+    const cue = recall ? modeCue("Select three to remember for Final Recall.")
+      : modeCue(prompt, x.textCue ? "Audio unavailable · text cue" : "local audio cue")
+        + actions(btn("memory-play", x.playCount ? "Replay" : "Play sequence", "",
+          x.playCount >= 2 || x.playing ? "disabled" : ""));
+    const preview = x.textCue ? esc(x.sequence.join(" → "))
+      : `<span aria-hidden="true" class="hd-sound${x.playing ? " active" : ""}"><i></i><i></i><i></i><i></i><i></i></span>
+         ${x.playing ? "Listening…" : x.playCount ? "Get ready" : "Four pictures, in order" }`;
+    const content = recall || x.imagesVisible ? `<div class="hd-picture-grid">${cards}</div>`
+      : `<div class="hd-memory-wait" role="status">${preview}</div>`;
+    return `<div class="hd-task hd-memory">
+      <div class="hd-progress">${esc(stage.title.toUpperCase())} · ${recall ? "Choose 3" : "Sequence of 4"} ${pill("60 s response")}</div>
+      ${cue}${content}
+      <div class="hd-selection-count">${x.selections.length} / ${stage.targetCount} selected</div>
+      ${actions(btn("memory-undo", "Undo"), btn("memory-clear", "Reset"), btn("memory-finish", recall ? "Confirm choices" : "Confirm order", "primary"), btn("memory-skip", "Skip part"))}
+    </div>`;
   }
   function memoryStart() {
     const x = task(),
@@ -833,6 +875,7 @@
     x.surface = "running";
     x.selections = [];
     x.playCount = 0;
+    x.textCue = false;
     x.corrections = 0;
     x.sequence = protocol.tasks.memory.demoSequences[stage.id] || [];
     x.imagesVisible = stage.kind === "recall";
@@ -859,6 +902,7 @@
     if (stage.kind !== "sequence" || x.playing || x.playCount >= 2) return;
     stopMedia();
     x.playCount++;
+    x.textCue = false;
     x.playing = true;
     x.imagesVisible = false;
     log("memory", "play_pressed", {
@@ -869,10 +913,10 @@
     });
     render();
     const index = x.stageIndex;
-    const file = index === 0 ? "memory-animals.wav" : "memory-fruits.wav";
-    const a = new Audio(new URL("demo-assets/" + file, BASE));
+    const a = cueAudio(index === 0 ? "memory-animals" : "memory-fruits");
     activeAudio = a;
     const done = (status) => {
+      if (activeAudio !== a) return;
       if (
         current !== "memory" ||
         task().stageIndex !== index ||
@@ -880,6 +924,7 @@
       )
         return;
       activeAudio = null;
+      x.textCue = false;
       x.playing = false;
       if (!timer && !x.timerRemainingMs)
         startTimer(60000, () => memoryFinish("timeout"));
@@ -908,10 +953,21 @@
         render();
       }, 700);
     };
+    const showText = () => {
+      if (activeAudio !== a || x.textCue) return;
+      a.onended = a.onerror = null;
+      x.textCue = true;
+      render();
+      // A browser-only alternative cue, removed before the pictures appear.
+      previewTimer = setTimeout(() => {
+        previewTimer = null;
+        done("text_fallback");
+      }, 3000);
+    };
     a.onended = () => done("played");
-    a.onerror = () => done("text_fallback");
+    a.onerror = showText;
     const result = a.play();
-    if (result?.catch) result.catch(() => done("text_fallback"));
+    if (result?.catch) result.catch(showText);
   }
   function memorySelect(label) {
     const x = task(),
@@ -1303,6 +1359,7 @@
     });
     render();
     const beginWindow = (audioStatus) => {
+      if (activeAudio !== a) return;
       if (
         current !== "direction" ||
         task().trialIndex !== index ||
@@ -1323,7 +1380,7 @@
       startTimer(5000, () => gateRespond("none", true));
       render();
     };
-    const a = new Audio(new URL("demo-assets/" + tr.word + ".wav", BASE));
+    const a = cueAudio(tr.word);
     activeAudio = a;
     a.onended = () => beginWindow("played");
     a.onerror = () => beginWindow("text_fallback");
@@ -1635,6 +1692,8 @@
     }
   }
   window.HRIDemo = {
+    prepareSounds,
+    cueAudio,
     open,
     close,
     reset,

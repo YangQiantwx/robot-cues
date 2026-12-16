@@ -176,15 +176,36 @@ const playback = document.getElementById("playback");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 let autoplay = !reduced.matches;
 let inView = false;
-function syncPlayback() {
-  if (!autoplay || !inView || document.hidden) return robot.pause();
+let loading = false;
+async function syncPlayback() {
+  const shouldPlay = () => autoplay && inView && !document.hidden;
+  if (!shouldPlay()) return robot.pause();
+  if (loading) return;
+  if (!robot.hasAttribute("src")) {
+    // Give WebKit a seekable local copy even when the host answers Range with HTTP 200.
+    loading = true;
+    updateLabel();
+    try {
+      const response = await fetch(robot.dataset.clip);
+      if (!response.ok) throw new Error("Animation unavailable");
+      const clip = await response.blob();
+      robot.src = clip.type === "video/mp4" ? URL.createObjectURL(clip) : robot.dataset.clip;
+    } catch {
+      robot.src = robot.dataset.clip;
+    } finally {
+      loading = false;
+      updateLabel();
+    }
+    if (!shouldPlay()) return;
+  }
   robot.play().catch((error) => {
     if (error.name !== "AbortError") autoplay = false;
   });
 }
 function updateLabel() {
-  playback.classList.toggle("playing", !robot.paused);
-  playback.setAttribute("aria-label", (robot.paused ? "Play" : "Pause") + " robot animation");
+  const playing = loading ? autoplay : !robot.paused;
+  playback.classList.toggle("playing", playing);
+  playback.setAttribute("aria-label", (playing ? "Pause" : "Play") + " robot animation");
 }
 robot.addEventListener("play", updateLabel);
 robot.addEventListener("pause", updateLabel);
@@ -195,7 +216,8 @@ robot.addEventListener("error", () => {
 }, { once: true });
 playback.hidden = false;
 playback.addEventListener("click", () => {
-  autoplay = robot.paused;
+  autoplay = loading ? !autoplay : robot.paused;
+  updateLabel();
   syncPlayback();
 });
 new IntersectionObserver(([entry]) => {

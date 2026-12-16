@@ -746,16 +746,45 @@ body.hri-demo-open {
   padding: 2px 8px;
 }
 #demo-root .hd-memory-wait {
-  min-height: 170px;
+  min-height: 150px;
   flex: 1;
   display: grid;
-  place-items: center;
-  background: #f6f8fb;
-  border: 1px dashed #d4deeb;
-  color: #40526b;
-  font-weight: 700;
-  font-size: 18px;
+  gap: 14px;
+  place-content: center;
+  justify-items: center;
+  padding: 10px 16px;
+  background: #eef4fd;
+  border-radius: 16px;
+  color: #23476e;
+  font-weight: 600;
+  font-size: clamp(17px, 2vw, 23px);
+  letter-spacing: -0.025em;
   text-align: center;
+}
+#demo-root .hd-sound {
+  display: flex;
+  height: 42px;
+  gap: 5px;
+  align-items: center;
+}
+#demo-root .hd-sound i {
+  background: #2369c5;
+  border-radius: 8px;
+  width: 5px;
+  height: 33%;
+}
+#demo-root .hd-sound i:nth-child(even) { height: 70%; animation-delay: -0.32s; }
+#demo-root .hd-sound i:nth-child(3) { height: 100%; animation-delay: -0.12s; }
+@media (prefers-reduced-motion: no-preference) {
+  #demo-root .hd-sound.active i {
+    animation-name: hd-pulse;
+    animation-duration: 0.46s;
+    animation-direction: alternate;
+    animation-iteration-count: infinite;
+  }
+}
+@keyframes hd-pulse {
+  to { transform: scaleY(0.3); }
 }
 #demo-root .hd-cue em {
   display: block;

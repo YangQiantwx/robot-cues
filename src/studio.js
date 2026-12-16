@@ -55,6 +55,7 @@ const observer = new IntersectionObserver(
   (entries) => {
     if (!entries.some((e) => e.isIntersecting)) return;
     observer.disconnect();
+    window.HRIDemo?.prepareSounds?.("direction");
     import("./model.js")
       .then((m) => m.buildViewer(host, preview, useFallback))
       .then((m) => {
@@ -202,7 +203,8 @@ function deliver() {
     updateControls();
     later(finish, 5000);
   }
-  audio = new Audio("/tasks/demo-assets/" + config.word + ".wav");
+  audio = window.HRIDemo?.cueAudio?.(config.word)
+    ?? new Audio("/tasks/demo-assets/" + config.word + ".wav");
   audio.onended = () => openWindow("audio");
   const captionOnly = () => {
     if (opened || token !== epoch) return;
