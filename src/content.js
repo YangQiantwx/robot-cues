@@ -20,7 +20,7 @@ export const tasks = [
     icon: "M26 15c0 6-4.7 10-11.5 10a15 15 0 0 1-4-.6L5 27l1.4-5.6A9.4 9.4 0 0 1 3 15C3 9.5 7.9 5 14.5 5S26 9.5 26 15ZM9.5 15h.2m4.8 0h.2m4.8 0h.2",
     action: "Answer everyday questions",
     description:
-      "Start with the date and place, then repeat two sentences. We scored eight response categories when the question was asked and the answer was clear.",
+      "Give the date and place, then repeat two sentences.",
     sample: `<div class="dialogue"><span>${wave}What day of the week is it?</span><b>Tuesday.</b></div>`,
     record: "The prompt, answer and whether we could score it.",
   },
@@ -30,7 +30,7 @@ export const tasks = [
     icon: "M16 3 28 9.5v13L16 29 4 22.5v-13ZM4 9.5 16 16l12-6.5M16 16v13",
     action: "Connect the dots",
     description:
-      "Alternate numbers and letters to draw seven lines. Add the missing edges to finish the cube. You can undo a line before you submit.",
+      "Alternate numbers and letters, then complete the cube.",
     sample: cube,
     record: "Tap order, corrections and the final drawing.",
   },
@@ -40,7 +40,7 @@ export const tasks = [
     icon: "M8 5h16q4 0 4 4v14q0 4-4 4H8q-4 0-4-4V9q0-4 4-4ZM5 22l6-6 5 5 7-8 5 5M15 12a2 2 0 1 0 0-.1Z",
     action: "Remember the order",
     description:
-      "Listen to four animal or fruit names, then tap their pictures in order from a set of six. Next, choose three forms of transport to remember for the final task.",
+      "Tap four pictures in the order you hear. Save three transport words for the last task.",
     sample: '<div class="pictures">' +
       ["cat", "dog", "lion", "tiger", "elephant", "monkey"].map(
         (item) => '<img src="/tasks/demo-assets/' + item + '.webp" alt="' + item + '">',
@@ -53,7 +53,7 @@ export const tasks = [
     icon: "M5 10h8M9 6v8m10-4h8M6 20l6 6m0-6-6 6m13-5h8m-8 5h8",
     action: "Count back by seven",
     description:
-      "Start at 100 and write one answer at a time for up to a minute. We checked each step against the previous answer, so one mistake could still be followed by a correct step.",
+      "Start at 100. You have one minute. Each step is scored from your last answer.",
     sample: '<div class="math">100 − 7 = <b>93</b><span>93 − 7 = <b>?</b></span></div>',
     record: "Ink strokes and each answer in sequence.",
   },
@@ -63,7 +63,7 @@ export const tasks = [
     icon: "M10 16V7a2 2 0 0 1 4 0v7-9a2 2 0 0 1 4 0v9-7a2 2 0 0 1 4 0v8-5a2 2 0 0 1 4 0v10a9 9 0 0 1-9 9c-5 0-7-2-10-7l-3-6a2.3 2.3 0 0 1 4-2l2 3Z",
     action: "Make a fist or open your palm",
     description:
-      "A high cue means fist and a low cue means open palm. The rule flips in the second block. Each block had two practice trials and five scored trials, with five seconds to respond.",
+      "A high cue means fist and a low cue means open palm. The rule flips in the second block. You have five seconds per cue.",
     sample: `<div class="hand-rule">
       <div><i class="dots high"></i>High cue<b>Fist</b></div>
       <div><i class="dots low"></i>Low cue<b>Open palm</b></div>
@@ -76,7 +76,7 @@ export const tasks = [
     icon: "M10 26V6M4 12l6-6 6 6m6-6v20m-6-6 6 6 6-6",
     action: "Tap only when both cues agree",
     description:
-      "Hear “Up” or “Down” and watch the arm. Tap the matching direction if they agree. Wait if they differ or the arm stays still. Three practice trials preceded five scored trials.",
+      "Hear “Up” or “Down” and watch the arm. Tap the matching direction if they agree. Wait if they differ or the arm stays still. You have five seconds per cue.",
     sample: `<img src="/assets/k1.webp" alt="Booster K1 with one arm raised"><b>${wave} “Up”</b>`,
     record: "When the arm was ready, the word ended, the window opened and taps occurred.",
   },
@@ -96,23 +96,23 @@ export const tasks = [
 
 export const charts = {
   direction: {
-    title: "The K1 group waited more often.",
+    title: "A 10.5-point lead with K1.",
     story:
-      "When cues conflicted or the arm stayed still, the K1 group correctly waited on 39 of 48 trials. The iPad group did so on 27 of 45.",
+      "Both groups made 27 correct taps. The K1 group pulled ahead when the right response was to wait.",
     rows: [
-      ["All correct responses", 54, 75, 66, 80],
-      ["Correct taps when cues matched", 27, 30, 27, 32],
-      ["Correct waits on conflicting or still cues", 27, 45, 39, 48],
+      ["Direction accuracy", 54, 75, 66, 80],
+      ["Tap when cues agree", 27, 30, 27, 32],
+      ["Wait on conflict or no direction", 27, 45, 39, 48],
     ],
   },
   hand: {
-    title: "The pattern flipped with the rule.",
+    title: "One cue, two rules.",
     story:
-      "On low cues, the K1 group showed the requested open palm less often, then the requested fist more often. Seven of 16 people in this group missed a low cue after passing practice. A miss includes a wrong gesture or no response.",
+      "The same low cue meant open palm first, then fist. The K1 group showed the requested shape in 87.5% of low-cue trials under the second rule.",
     rows: [
-      ["Requested hand shape seen on any cue", 127, 150, 125, 155],
-      ["First block · low cue meant open palm", 25, 31, 18, 31],
-      ["Reversed rule · low cue meant fist", 23, 29, 28, 32],
+      ["Requested shape seen · all cues", 127, 150, 125, 155],
+      ["First rule · low cue → palm", 25, 31, 18, 31],
+      ["Reversed rule · low cue → fist", 23, 29, 28, 32],
     ],
   },
 };

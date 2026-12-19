@@ -47,7 +47,7 @@ tryTask.addEventListener("click", async () => {
     if (selectedTask === task) tryTask.textContent = "Retry task ↗";
   }
 });
-selectTask(0);
+selectTask(tasks.findIndex((task) => task.id === "memory"));
 document.querySelector(".slate").addEventListener("click", () => {
   selectTask(tasks.findIndex((task) => task.id === "memory"));
 });
@@ -115,12 +115,26 @@ async function loadOutcomes() {
     const tr = document.createElement("tr");
     const heading = document.createElement("th");
     heading.scope = "row";
-    heading.textContent = measure;
+    const [task, metric] = measure.split(" · ");
+    heading.textContent = task;
+    const sub = document.createElement("small");
+    sub.textContent = metric;
+    heading.append(sub);
     tr.append(heading);
     for (const value of [tablet, robot, `${nt} / ${nr}`]) {
       const cell = tr.insertCell();
       cell.dataset.label = ["iPad only", "iPad + K1", "Eligible people"][cell.cellIndex - 1];
-      cell.textContent = value;
+      const [fraction, rate] = value.split(" (");
+      cell.textContent = rate ? rate.replace(")", "") : value;
+      if (rate) {
+        const count = document.createElement("small");
+        count.textContent = fraction;
+        cell.append(count);
+      }
+      if (cell.cellIndex < 3 && value.includes("%")) {
+        cell.style.setProperty("--rate", parseFloat(rate || value) + "%");
+        cell.classList.add("rate");
+      }
     }
     return tr;
   });
