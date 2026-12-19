@@ -188,7 +188,7 @@ showFile(0);
 const robot = document.getElementById("k1");
 const playback = document.getElementById("playback");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-let autoplay = !reduced.matches;
+let autoplay = !reduced.matches && !navigator.connection?.saveData;
 let inView = false;
 let loading = false;
 async function syncPlayback() {
@@ -197,15 +197,17 @@ async function syncPlayback() {
   if (loading) return;
   if (!robot.hasAttribute("src")) {
     // Give WebKit a seekable local copy even when the host answers Range with HTTP 200.
+    const compact = matchMedia("(max-width: 820px), (max-resolution: 1.25dppx)").matches;
+    const url = compact || navigator.connection?.saveData ? robot.dataset.smallClip : robot.dataset.clip;
     loading = true;
     updateLabel();
     try {
-      const response = await fetch(robot.dataset.clip);
+      const response = await fetch(url);
       if (!response.ok) throw new Error("Animation unavailable");
       const clip = await response.blob();
-      robot.src = clip.type === "video/mp4" ? URL.createObjectURL(clip) : robot.dataset.clip;
+      robot.src = clip.type === "video/mp4" ? URL.createObjectURL(clip) : url;
     } catch {
-      robot.src = robot.dataset.clip;
+      robot.src = url;
     } finally {
       loading = false;
       updateLabel();
