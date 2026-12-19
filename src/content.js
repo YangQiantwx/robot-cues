@@ -76,7 +76,7 @@ export const tasks = [
     icon: "M10 26V6M4 12l6-6 6 6m6-6v20m-6-6 6 6 6-6",
     action: "Tap only when both cues agree",
     description:
-      "Hear “Up” or “Down” and watch the arm. Tap the matching direction if they agree. Wait if they differ or the arm stays still. You have five seconds per cue.",
+      "Hear “Up” or “Down” and watch the arm. Tap the matching direction if they agree. Wait if they conflict or no direction is given. A held pose can still count as a cue.",
     sample: `<img src="/assets/k1.webp" alt="Booster K1 with one arm raised"><b>${wave} “Up”</b>`,
     record: "When the arm was ready, the word ended, the window opened and taps occurred.",
   },
@@ -96,9 +96,9 @@ export const tasks = [
 
 export const charts = {
   direction: {
-    title: "A 10.5-point lead with K1.",
+    title: "When waiting was correct.",
     story:
-      "Both groups made 27 correct taps. The K1 group pulled ahead when the right response was to wait.",
+      "The K1 group waited correctly on 81.3% of these trials. Overall accuracy was 10.5 points higher (95% CI −5.3 to +26.5).",
     rows: [
       ["Direction accuracy", 54, 75, 66, 80],
       ["Tap when cues agree", 27, 30, 27, 32],
@@ -108,7 +108,7 @@ export const charts = {
   hand: {
     title: "One cue, two rules.",
     story:
-      "The same low cue meant open palm first, then fist. The K1 group showed the requested shape in 87.5% of low-cue trials under the second rule.",
+      "After the rule flipped, the K1 group showed a fist in 87.5% of low-cue windows. We counted each window where the target appeared at least once.",
     rows: [
       ["Requested shape seen · all cues", 127, 150, 125, 155],
       ["First rule · low cue → palm", 25, 31, 18, 31],
