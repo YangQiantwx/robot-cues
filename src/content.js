@@ -76,9 +76,9 @@ export const tasks = [
     icon: "M10 26V6M4 12l6-6 6 6m6-6v20m-6-6 6 6 6-6",
     action: "Tap only when both cues agree",
     description:
-      "Hear “Up” or “Down” and watch the arm. Tap the matching direction if they agree. Wait if they conflict or no direction is given. A held pose can still count as a cue.",
-    sample: `<img src="/assets/k1.webp" alt="Booster K1 with one arm raised"><b>${wave} “Up”</b>`,
-    record: "When the arm was ready, the word ended, the window opened and taps occurred.",
+      "Listen for “up” or “down” in a sentence. Tap only if the arm points the same way. Otherwise, wait.",
+    sample: `<img src="/assets/k1.webp" alt="Booster K1 with one arm raised"><button type="button" class="listen" aria-pressed="false" aria-label="Play K1 audio, The red kite goes up.">${wave} “The red kite goes up.”</button>`,
+    record: "Arm position, sentence end, response window and taps.",
   },
   {
     id: "recognition",

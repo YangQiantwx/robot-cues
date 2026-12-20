@@ -1,8 +1,8 @@
 const byId = (id) => document.getElementById(id);
 const scenarios = {
-  match: { arm: "up", word: "up", expected: "up" },
-  conflict: { arm: "down", word: "up", expected: "none" },
-  still: { arm: "still", word: "down", expected: "none" },
+  match: { arm: "up", word: "up", phrase: "red_kite_goes_up", expected: "up" },
+  conflict: { arm: "down", word: "up", phrase: "red_kite_goes_up", expected: "none" },
+  still: { arm: "still", word: "down", phrase: "elevator_goes_down", expected: "none" },
 };
 const host = byId("viewport"),
   preview = byId("model-preview"),
@@ -55,7 +55,6 @@ const observer = new IntersectionObserver(
   (entries) => {
     if (!entries.some((e) => e.isIntersecting)) return;
     observer.disconnect();
-    window.HRIDemo?.prepareSounds?.("direction");
     import("./model.js")
       .then((m) => m.buildViewer(host, preview, useFallback))
       .then((m) => {
@@ -72,12 +71,8 @@ function stop() {
   epoch++;
   timers.forEach(clearTimeout);
   timers = [];
-  if (audio) {
-    audio.onended = null;
-    audio.onerror = null;
-    audio.pause();
-    audio = null;
-  }
+  audio?.stop();
+  audio = null;
 }
 function later(fn, ms) {
   const token = epoch;
@@ -138,6 +133,37 @@ document.querySelectorAll("[data-mode]").forEach((b) =>
   }),
 );
 byId("scenario").addEventListener("change", reset);
+// The example, full task and studio share one speaker.
+let sampleAudio;
+function stopSample() {
+  sampleAudio?.stop();
+  sampleAudio = null;
+  document.querySelector(".sample .listen")?.setAttribute("aria-pressed", "false");
+}
+function leaveTrial() {
+  if (["moving", "speaking", "window"].includes(phase)) reset();
+  stopSample();
+}
+byId("try-task").addEventListener("click", leaveTrial);
+byId("task-list").addEventListener("click", stopSample);
+byId("task-detail").addEventListener("click", (event) => {
+  const button = event.target.closest(".listen");
+  if (!button || !window.HRIDemo) return;
+  if (sampleAudio) return stopSample();
+  leaveTrial();
+  window.HRIDemo.enableSound();
+  const cue = window.HRIDemo.directionCue("red_kite_goes_up", true);
+  button.setAttribute("aria-pressed", "true");
+  if (button.dataset.failed) {
+    button.lastChild.textContent = " “" + cue.text + "”";
+    delete button.dataset.failed;
+  }
+  sampleAudio = window.HRIDemo.playCues([cue.file], stopSample, () => {
+    stopSample();
+    button.dataset.failed = "true";
+    button.lastChild.textContent = "Audio unavailable. Retry";
+  });
+});
 function finish() {
   phase = "done";
   const actual = trial.taps[0]?.direction || "none",
@@ -168,58 +194,35 @@ function finish() {
 }
 function deliver() {
   phase = "speaking";
-  const config = trial.stimulus;
-  setStatus(
-    "Arm " +
-      (config.arm === "still"
-        ? "still"
-        : config.arm === "up"
-          ? "raised"
-          : "lowered") +
-      " · spoken word “" +
-      config.word +
-      "”.",
-  );
-  event("word.started", { word: config.word });
-  let opened = false;
+  const { arm, text, file } = trial.stimulus;
+  const label = arm === "still" ? "still" : arm === "up" ? "raised" : "lowered";
+  setStatus("Arm " + label + " · “" + text + "”");
+  event("sentence.started", { text, file });
   const token = epoch;
   function openWindow(source) {
-    if (opened || token !== epoch) return;
-    opened = true;
+    if (token !== epoch || phase !== "speaking") return;
     phase = "window";
-    event("word.ended", { source });
+    audio = null;
+    event("sentence.ended", { source });
     event("window.opened", { duration_ms: 5000 });
-    setStatus(
-      "“" +
-        config.word +
-        "” · arm " +
-        (config.arm === "up"
-          ? "raised"
-          : config.arm === "down"
-            ? "lowered"
-            : "still") +
-        ". Tap or wait five seconds.",
-    );
+    setStatus((source === "caption" ? "Text cue · " : "") + "“" + text + "” Tap or wait five seconds.");
     updateControls();
     later(finish, 5000);
   }
-  audio = window.HRIDemo?.cueAudio?.(config.word)
-    ?? new Audio("/tasks/demo-assets/" + config.word + ".wav");
-  audio.onended = () => openWindow("audio");
-  const captionOnly = () => {
-    if (opened || token !== epoch) return;
-    if (audio) {
-      audio.pause();
-      audio.onended = null;
-    }
-    openWindow("caption");
-  };
-  audio.onerror = () => later(captionOnly, 500);
-  audio.play().catch(() => later(captionOnly, 500));
-  later(captionOnly, 2500);
+  audio = window.HRIDemo.playCues(
+    [file],
+    () => openWindow("audio"),
+    () => later(() => openWindow("caption"), 1800),
+  );
 }
 byId("play").addEventListener("click", () => {
   stop();
+  stopSample();
+  if (!window.HRIDemo) {
+    setStatus("Audio failed to load. Refresh the page to try again.");
+    return;
+  }
+  window.HRIDemo.enableSound();
   // On stacked layouts the play button can be in view while the cue is offscreen.
   if (window.matchMedia("(max-width: 800px)").matches) {
     const top = host.getBoundingClientRect().top;
@@ -232,10 +235,10 @@ byId("play").addEventListener("click", () => {
   const config = scenarios[byId("scenario").value];
   trial = {
     synthetic: true,
-    schema: "robot-cues/browser-trial-v1",
+    schema: "robot-cues/browser-trial-v2",
     task: "direction_matching",
     cue_source: mode,
-    stimulus: { ...config },
+    stimulus: { ...config, ...window.HRIDemo.directionCue(config.phrase, mode === "robot") },
     events: [],
     taps: [],
   };

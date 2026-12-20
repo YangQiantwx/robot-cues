@@ -315,7 +315,7 @@ h3 { font-size: clamp(27px, 2.4vw, 34px); line-height: 1.1; letter-spacing: -.02
 .sample > * { animation: enter .36s ease-out both; }
 @keyframes enter { from { opacity: 0; transform: translateY(7px); } }
 .dialogue { width: 81%; display: grid; justify-items: start; gap: 4cqi; font-size: 4.7cqi; letter-spacing: -.026em; }
-.dialogue span, .dialogue b, [data-task="direction"] .sample b {
+.dialogue span, .dialogue b, .sample .listen {
   background: white;
   padding: 3.2cqi 4.4cqi;
   border-radius: 6cqi 6cqi 6cqi 1.4cqi;
@@ -346,10 +346,20 @@ h3 { font-size: clamp(27px, 2.4vw, 34px); line-height: 1.1; letter-spacing: -.02
 .dots { border-radius: 8cqi; display: grid; gap: 2cqi; margin-bottom: 3cqi; padding: 2cqi; background: #f1f4fb; }
 .dots::before, .dots::after { content: ""; width: 6cqi; height: 6cqi; border-radius: 50%; background: #c5cddb; }
 .high::before, .low::after { background: var(--accent); }
-[data-task="direction"] .sample { min-height: 248px; }
-[data-task="direction"] .sample img { position: absolute; bottom: 0; width: 104%; }
-[data-task="direction"] .sample b { display: flex; align-items: center; gap: 2cqi; position: absolute; right: 10%; top: 10%; font-size: 4cqi; }
-[data-task="direction"] .sample b svg { width: 6cqi; }
+[data-task="direction"] .sample { min-height: 282px; }
+[data-task="direction"] .sample img { position: absolute; bottom: 0; width: auto; height: calc(100% - 76px); max-width: 100%; object-fit: contain; object-position: center bottom; }
+.sample .listen {
+  display: flex;
+  align-items: center;
+  gap: 2cqi;
+  position: absolute;
+  justify-self: center;
+  top: 18px;
+  font-size: clamp(13px, 4.1cqi, 17px);
+  min-height: 44px;
+}
+.sample .listen svg { width: 6cqi; }
+.sample .listen:hover, .sample .listen[aria-pressed="true"] { background: var(--accent); color: white; }
 
 /* Studio */
 .studio-section { background: var(--wash); }
@@ -639,9 +649,9 @@ footer span { margin-right: auto; }
   .dots { padding: 6px; gap: 5px; margin-bottom: 5px; }
   .dots::before, .dots::after { width: 22px; height: 22px; }
   [data-task="cube"] .sample svg { max-height: 165px; }
-  [data-task="direction"] .sample { min-height: 215px; }
-  [data-task="direction"] .sample img { max-height: 215px; width: auto; }
-  [data-task="direction"] .sample b { right: 6%; top: 12%; padding: 8px 12px; font-size: 16px; }
+  [data-task="direction"] .sample { min-height: 258px; }
+  [data-task="direction"] .sample img { height: 196px; }
+  .sample .listen { top: 6%; padding: 8px 12px; }
   .task-copy { padding: 22px; }
   .caption { font-size: 13px; }
   .studio-grid { border-radius: 18px; margin-top: 34px; }
@@ -764,7 +774,7 @@ footer span { margin-right: auto; }
   #demo-root .hd-progress { font-size: 13px; letter-spacing: .04em; flex-wrap: wrap; }
   #demo-root .hd-cue { padding: 10px; gap: 8px; }
   #demo-root .hd-cue-icon { font-size: 18px; width: 34px; height: 34px; }
-  #demo-root .hd-cue strong { font-size: 19px; }
+  #demo-root .hd-cue strong { font-size: 19px; text-wrap: balance; }
   #demo-root .hd-instruction, #demo-root .hd-field { font-size: 17px; }
   #demo-root .hd-cue small, #demo-root .hd-pill { font-size: 11px; }
   #demo-root .hd-source { font-size: 13px; }

@@ -6,28 +6,90 @@
     location.href,
   );
   const BASE = new URL(".", SCRIPT_URL).href;
-  // The static host can return the whole file for a byte-range request.
-  // Prepare only the cues needed by this demo. Keep play() on the user's tap.
-  const cueURLs = new Map();
-  function prepareSounds(id) {
-    const names = id === "memory" ? ["memory-animals", "memory-fruits"]
-      : id === "direction" ? ["up", "down"] : [];
-    for (const name of names) {
-      if (cueURLs.has(name)) continue;
-      const url = new URL("demo-assets/" + name + ".wav", BASE);
-      cueURLs.set(name, url.href);
-      fetch(url)
-        .then((response) => response.ok ? response.blob() : null)
-        .then((blob) => {
-          if (blob?.type.startsWith("audio/")) cueURLs.set(name, URL.createObjectURL(blob));
+  // The field app used separate recordings for iPad and robot delivery.
+  const sentences = {
+    red_kite_goes_up: "The red kite goes up.",
+    bright_elevator_moves_up: "The bright elevator moves up.",
+    blue_balloon_drifts_up: "The blue balloon drifts up.",
+    elevator_goes_down: "The elevator goes down.",
+    move_down_gently: "Please move down gently.",
+    lower_it_down_slowly: "Please lower it down slowly.",
+  };
+  function directionCue(key, robot) {
+    return {
+      text: sentences[key],
+      file: (robot ? "gate_robot_sentence_" : "gate_sentence_") + key + ".mp3",
+    };
+  }
+
+  // Unlock on the user gesture, even when an arm has to move before speech.
+  let context;
+  const buffers = new Map();
+  function enableSound() {
+    try {
+      context ??= new AudioContext();
+      if (context.state !== "running") context.resume().catch(() => {});
+    } catch {} // Captions are also available without Web Audio.
+  }
+  function loadCue(file) {
+    if (!buffers.has(file)) {
+      const request = fetch(new URL("demo-assets/" + file, BASE))
+        .then((r) => {
+          if (!r.ok) throw Error("Cue unavailable");
+          return r.arrayBuffer();
         })
-        .catch(() => {}); // The regular media URL remains available.
+        .then((bytes) => context.decodeAudioData(bytes))
+        .catch((e) => {
+          buffers.delete(file);
+          throw e;
+        });
+      buffers.set(file, request);
     }
+    return buffers.get(file);
   }
-  function cueAudio(name) {
-    return new Audio(cueURLs.get(name) || new URL("demo-assets/" + name + ".wav", BASE));
+  // Schedule the sequence on one audio clock. The app waits 700 ms after
+  // every picture name (including the last), and never pads a gate sentence.
+  function playCues(files, onEnd, onError, pauseMs = 0) {
+    let stopped = false;
+    const sources = [];
+    let timer = setTimeout(fail, 8000);
+    function stop() {
+      stopped = true;
+      clearTimeout(timer);
+      for (const source of sources) {
+        source.onended = null;
+        source.stop();
+      }
+    }
+    function fail() {
+      if (stopped) return;
+      stop();
+      onError();
+    }
+    async function play() {
+      if (!context) throw Error("Audio unavailable");
+      const clips = await Promise.all(files.map(loadCue));
+      if (stopped) return;
+      if (context.state !== "running") throw Error("Audio blocked");
+      clearTimeout(timer);
+      let when = context.currentTime;
+      for (const clip of clips) {
+        const source = context.createBufferSource();
+        source.buffer = clip;
+        source.connect(context.destination);
+        source.start(when);
+        sources.push(source);
+        when += clip.duration + pauseMs / 1000;
+      }
+      sources.at(-1).onended = () => {
+        if (stopped) return;
+        if (pauseMs) timer = setTimeout(onEnd, pauseMs);
+        else onEnd();
+      };
+    }
+    play().catch(fail);
+    return { stop };
   }
-  // The four page-scoped object URLs are released when the document is discarded.
   const IDS = [
     "conversation",
     "cube",
@@ -111,6 +173,7 @@
     {
       phase: "formal",
       condition: "raise_up",
+      sentence: "bright_elevator_moves_up",
       arm: "up",
       word: "up",
       correct: "up",
@@ -118,6 +181,7 @@
     {
       phase: "formal",
       condition: "lower_down",
+      sentence: "elevator_goes_down",
       arm: "down",
       word: "down",
       correct: "down",
@@ -125,6 +189,7 @@
     {
       phase: "formal",
       condition: "raise_down",
+      sentence: "move_down_gently",
       arm: "up",
       word: "down",
       correct: "none",
@@ -132,6 +197,7 @@
     {
       phase: "formal",
       condition: "lower_up",
+      sentence: "blue_balloon_drifts_up",
       arm: "down",
       word: "up",
       correct: "none",
@@ -139,6 +205,7 @@
     {
       phase: "formal",
       condition: "still_down",
+      sentence: "lower_it_down_slowly",
       arm: "still",
       word: "down",
       correct: "none",
@@ -241,7 +308,6 @@
     pausedSnapshot = "",
     returnFocus = null;
   let draw = null,
-    speech = null,
     activeAudio = null,
     previewTimer = null,
     taskStartAt = 0,
@@ -307,15 +373,8 @@
     }
   }
   function stopMedia() {
-    try {
-      speechSynthesis.cancel();
-    } catch {}
-    speech = null;
-    if (activeAudio) {
-      activeAudio.onended = activeAudio.onerror = null;
-      activeAudio.pause();
-      activeAudio = null;
-    }
+    activeAudio?.stop();
+    activeAudio = null;
     if (previewTimer) {
       clearTimeout(previewTimer);
       previewTimer = null;
@@ -377,7 +436,11 @@
       return;
     session.deliveryMode = mode;
     demoLog("delivery_mode_changed", { deliveryMode: mode });
-    render();
+    // If the source changes mid-sentence, restart with the matching voice.
+    if (current === "direction" && task().surface === "cue") {
+      enableSound();
+      gateCue();
+    } else render();
   }
   async function loadProtocol() {
     if (protocol) return protocol;
@@ -401,7 +464,7 @@
   }
   async function open(id) {
     if (!IDS.includes(id)) throw Error("Unknown demo task: " + id);
-    prepareSounds(id);
+    if (id === "direction") enableSound();
     await loadProtocol();
     if (current && current !== id) {
       suspendTimer();
@@ -901,6 +964,7 @@
       stage = protocol.tasks.memory.stages[x.stageIndex];
     if (stage.kind !== "sequence" || x.playing || x.playCount >= 2) return;
     stopMedia();
+    enableSound();
     x.playCount++;
     x.textCue = false;
     x.playing = true;
@@ -909,12 +973,12 @@
       stage_id: stage.id,
       play_count: x.playCount,
       sequence: x.sequence,
-      audioSource: "local_wav",
+      audioSource: "ipad_mp3",
     });
     render();
     const index = x.stageIndex;
-    const a = cueAudio(index === 0 ? "memory-animals" : "memory-fruits");
-    activeAudio = a;
+    const category = index === 0 ? "animal" : "fruit";
+    const files = x.sequence.map((word) => "task2_" + category + "_" + word.toLowerCase() + ".mp3");
     const done = (status) => {
       if (activeAudio !== a) return;
       if (
@@ -955,7 +1019,6 @@
     };
     const showText = () => {
       if (activeAudio !== a || x.textCue) return;
-      a.onended = a.onerror = null;
       x.textCue = true;
       render();
       // A browser-only alternative cue, removed before the pictures appear.
@@ -964,10 +1027,8 @@
         done("text_fallback");
       }, 3000);
     };
-    a.onended = () => done("played");
-    a.onerror = showText;
-    const result = a.play();
-    if (result?.catch) result.catch(showText);
+    const a = playCues(files, () => done("played"), showText, 700);
+    activeAudio = a;
   }
   function memorySelect(label) {
     const x = task(),
@@ -1327,15 +1388,17 @@
       return `<div class="hd-task"><div class="hd-progress">CUE PAUSED</div><h2>Resume this cue</h2><p class="hd-instruction">The local spoken cue will replay, then the 5-second response window begins.</p>${actions(btn("resume-cue", "Replay cue", "primary"), btn("gate-skip", "Skip trial"))}</div>`;
     const tr = GATE_TRIALS[x.trialIndex],
       n = x.trialIndex + 1;
-    const sentences = { up: "Up", down: "Down" };
-    return `<div class="hd-task"><div class="hd-progress">MAIN ${n} / 5 ${pill(x.surface === "cue" ? "audio cue" : "5 s after cue")}</div>${modeCue(`ARM: ${tr.arm.toUpperCase()}  ·  “${sentences[tr.word]}”`, "simulated arm/speech")}<div class="hd-arm ${tr.arm} ${session.deliveryMode === "tablet_robot" ? "robot-arm" : "screen-arm"}"><span class="hd-arm-head"></span><span class="hd-arm-body"></span><span class="hd-arm-limb"></span></div><p class="hd-instruction">Tap Up or Down only if the cues match. For a mismatch or still arm, leave both buttons untouched until the window closes.</p><div class="hd-hand-options">${btn("gate-up", "↑ Up", "choice", x.surface === "cue" ? "disabled" : "")}${btn("gate-down", "↓ Down", "choice", x.surface === "cue" ? "disabled" : "")}</div><p class="hd-micro">${x.taps?.length || 0} tap${x.taps?.length === 1 ? "" : "s"} in this response window. A tap is recorded now; the trial ends when five seconds expire.</p>${actions(btn("gate-skip", "Skip trial"))}</div>`;
+    const spoken = sentences[tr.sentence];
+    return `<div class="hd-task"><div class="hd-progress">MAIN ${n} / 5 ${pill(x.surface === "cue" ? "audio cue" : "5 s after cue")}</div>${modeCue(`“${spoken}”`, x.textCue ? "text cue" : "app audio")}<div role="img" aria-label="Arm ${tr.arm}" class="hd-arm ${tr.arm} ${session.deliveryMode === "tablet_robot" ? "robot-arm" : "screen-arm"}"><span class="hd-arm-head"></span><span class="hd-arm-body"></span><span class="hd-arm-limb"></span></div><p class="hd-instruction">Tap only when the arm and direction match. Otherwise, wait.</p><div class="hd-hand-options">${btn("gate-up", "↑ Up", "choice", x.surface === "cue" ? "disabled" : "")}${btn("gate-down", "↓ Down", "choice", x.surface === "cue" ? "disabled" : "")}</div><p class="hd-micro">${x.taps?.length || 0} tap${x.taps?.length === 1 ? "" : "s"} in this response window. The first tap counts.</p>${actions(btn("gate-skip", "Skip trial"))}</div>`;
   }
   function gateCue() {
     const x = task(),
       index = x.trialIndex,
       tr = GATE_TRIALS[index];
     stopMedia();
+    const cue = directionCue(tr.sentence, session.deliveryMode === "tablet_robot");
     x.taps = [];
+    x.textCue = false;
     x.surface = "cue";
     stageStartAt = now();
     task().stageStartedAtMs = stageStartAt;
@@ -1354,7 +1417,9 @@
     log("direction", "spoken_cue_started", {
       trialIndex: index,
       cueType: tr.word,
-      audioSource: "local_wav",
+      audioSource: "ipad_mp3",
+      audioFile: cue.file,
+      sentence: cue.text,
       armState: tr.arm,
     });
     render();
@@ -1367,6 +1432,7 @@
       )
         return;
       activeAudio = null;
+      x.textCue = audioStatus === "text_fallback";
       x.surface = "running";
       stageStartAt = now();
       task().stageStartedAtMs = stageStartAt;
@@ -1380,12 +1446,8 @@
       startTimer(5000, () => gateRespond("none", true));
       render();
     };
-    const a = cueAudio(tr.word);
+    const a = playCues([cue.file], () => beginWindow("played"), () => beginWindow("text_fallback"));
     activeAudio = a;
-    a.onended = () => beginWindow("played");
-    a.onerror = () => beginWindow("text_fallback");
-    const promise = a.play();
-    if (promise?.catch) promise.catch(() => beginWindow("text_fallback"));
   }
   function gateRespond(response, expired = false, skipped = false) {
     const x = task();
@@ -1644,7 +1706,10 @@
     else if (action === "hand-fist") handRespond("fist");
     else if (action === "hand-palm") handRespond("palm");
     else if (action === "hand-skip") handRespond("none", false, true);
-    else if (action === "resume-cue") gateCue();
+    else if (action === "resume-cue") {
+      enableSound();
+      gateCue();
+    }
     else if (action === "gate-up") gateRespond("up");
     else if (action === "gate-down") gateRespond("down");
     else if (action === "gate-skip") gateRespond("none", false, true);
@@ -1692,8 +1757,9 @@
     }
   }
   window.HRIDemo = {
-    prepareSounds,
-    cueAudio,
+    directionCue,
+    enableSound,
+    playCues,
     open,
     close,
     reset,
